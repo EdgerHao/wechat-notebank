@@ -3,6 +3,7 @@
 import { initCommand } from './commands/init';
 import { fetchCommand } from './commands/fetch';
 import { importCommand } from './commands/import';
+import { startServer } from './server';
 import { configExists } from './lib/config';
 import { parseFetchArgs, parseImportArgs } from './lib/cli';
 
@@ -20,6 +21,7 @@ wechat-notebank - 微信公众号文章存档工具 🏦
   wechat-notebank fetch <url> [--output <folder>]
                                           存档文章
   wechat-notebank import <Excel文件地址>   批量导入文章
+  wechat-notebank server [port]           启动 HTTP API 服务（默认端口 3000）
   wechat-notebank --help                  显示帮助
 
 示例:
@@ -27,6 +29,8 @@ wechat-notebank - 微信公众号文章存档工具 🏦
   wechat-notebank fetch https://mp.weixin.qq.com/s/xxx
   wechat-notebank fetch https://mp.weixin.qq.com/s/xxx --output ~/WeChatArticles
   wechat-notebank import ./articles.xlsx
+  wechat-notebank server
+  wechat-notebank server 8080
 
 首次使用会自动引导初始化设置。
     `);
@@ -85,6 +89,13 @@ wechat-notebank - 微信公众号文章存档工具 🏦
       console.error(`\n❌ 导入失败: ${error instanceof Error ? error.message : '未知错误'}`);
       process.exit(1);
     }
+    return;
+  }
+
+  // server 命令 - 启动 HTTP API 服务供 openclw 调用
+  if (command === 'server') {
+    const port = args[1] ? parseInt(args[1], 10) : 3000;
+    startServer(port);
     return;
   }
 
